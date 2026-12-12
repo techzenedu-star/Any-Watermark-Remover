@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Watermark Remover — Free, Private, In-Browser</title>
+  <meta name="description" content="Remove watermarks and logos from your images and videos for free. Everything runs in your browser — nothing is uploaded." />
+  <meta name="theme-color" content="#0b0b14" />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand">
+      <img src="logo.svg" alt="" class="brand-logo" width="44" height="44" />
+      <span class="brand-name">Watermark Remover</span>
+    </div>
+    <span class="badge">100% Free</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <img src="logo.svg" alt="Watermark Remover logo" class="hero-logo" width="88" height="88" />
+      <h1>Watermark <span class="grad">Remover</span></h1>
+      <p class="lead">Erase watermarks and logos from your images and videos in seconds. Free, no sign-up, and fully private: your files never leave your device.</p>
+      <ul class="pills">
+        <li>⚡ Fast</li>
+        <li>🔒 No uploads</li>
+        <li>🖼️ Images &amp; 🎬 Videos</li>
+        <li>💸 Free forever</li>
+      </ul>
+    </section>
+
+    <!-- STEP 1: Upload -->
+    <section id="uploadCard" class="card">
+      <label id="dropzone" class="dropzone" for="fileInput" tabindex="0">
+        <input id="fileInput" type="file" accept="image/*,video/*" hidden />
+        <div class="dz-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M20 16.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5"/></svg>
+        </div>
+        <p class="dz-title">Drop your image or video here</p>
+        <p class="dz-sub">or <span class="link">browse files</span>: PNG, JPG, WEBP, MP4, WEBM, MOV</p>
+      </label>
+    </section>
+
+    <!-- STEP 2: Select watermark + process -->
+    <section id="editorCard" class="card hidden">
+      <div class="editor-head">
+        <div>
+          <h2>Mark the watermark</h2>
+          <p class="hint">We try to find the watermark automatically. Check the pink box, or drag your own over it (you can draw several).</p>
+        </div>
+        <button id="changeFile" class="btn ghost small" type="button">Change file</button>
+      </div>
+
+      <div class="toolbar">
+        <button id="autoBtn" class="btn chip auto" type="button">✨ Auto-detect</button>
+        <span class="tb-label">Or quick select:</span>
+        <button class="btn chip" data-preset="br" type="button">↘ Bottom-right</button>
+        <button class="btn chip" data-preset="bl" type="button">↙ Bottom-left</button>
+        <button class="btn chip" data-preset="tr" type="button">↗ Top-right</button>
+        <button class="btn chip" data-preset="tl" type="button">↖ Top-left</button>
+        <span class="tb-spacer"></span>
+        <button id="undoBtn" class="btn chip" type="button" disabled>↶ Undo</button>
+        <button id="clearBtn" class="btn chip" type="button" disabled>✕ Clear</button>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="stage" id="stage">
+          <canvas id="view"></canvas>
+          <canvas id="overlay" aria-label="Draw a box over the watermark"></canvas>
+          <div id="busy" class="busy hidden" role="status" aria-live="polite">
+            <div class="spinner"></div>
+            <p id="busyText">Removing watermark…</p>
+            <div class="bar"><div id="barFill"></div></div>
+            <p id="busyPct" class="pct">0%</p>
+            <button id="cancelBtn" class="btn ghost small hidden" type="button">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="scrubRow" class="scrub hidden">
+        <span>Preview frame</span>
+        <input id="scrub" type="range" min="0" max="1000" value="0" />
+      </div>
+
+      <div class="actions">
+        <button id="removeBtn" class="btn primary big" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 19"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+          Remove Watermark
+        </button>
+      </div>
+      <p id="videoNote" class="note hidden">Videos are processed in real time while they play in the background, so a 20-second clip takes about 20 seconds. Keep this tab open until it finishes.</p>
+    </section>
+
+    <!-- STEP 3: Result -->
+    <section id="resultCard" class="card hidden">
+      <div class="editor-head">
+        <div>
+          <h2>✨ Done! Your file is ready</h2>
+          <p class="hint" id="resultHint">Drag the slider to compare before and after.</p>
+        </div>
+      </div>
+
+      <div id="compare" class="compare hidden">
+        <img id="afterImg" alt="After: watermark removed" />
+        <img id="beforeImg" alt="Before: original" class="before" />
+        <div class="divider" id="divider"><span>⇆</span></div>
+        <span class="tag tag-l">Before</span>
+        <span class="tag tag-r">After</span>
+        <input id="compareRange" type="range" min="0" max="100" value="50" aria-label="Compare before and after" />
+      </div>
+
+      <video id="resultVideo" class="result-video hidden" controls playsinline></video>
+
+      <div class="actions">
+        <a id="downloadBtn" class="btn primary big" download>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+          Download
+        </a>
+        <button id="refineBtn" class="btn ghost" type="button">Adjust selection</button>
+        <button id="newBtn" class="btn ghost" type="button">Process another file</button>
+      </div>
+    </section>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><span>1</span><h3>Upload</h3><p>Choose an image or video. It stays on your device the whole time.</p></li>
+        <li><span>2</span><h3>Select</h3><p>Draw a box over the watermark, or tap a quick-select corner.</p></li>
+        <li><span>3</span><h3>Remove</h3><p>Click <b>Remove Watermark</b>. The area is rebuilt from the surrounding pixels.</p></li>
+        <li><span>4</span><h3>Download</h3><p>Compare before and after, then save the clean result.</p></li>
+      </ol>
+      <p class="fineprint">Please only edit content you own or have permission to modify, and follow the rules of the platform you created it on, including any requirements to label AI-generated content.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Created and Designed by <strong>Abhrajyoti Dutta</strong></p>
+  </footer>
+
+  <div id="toast" class="toast" role="alert" aria-live="assertive"></div>
+
+  <script src="inpaint.js"></script>
+  <script src="detect.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
